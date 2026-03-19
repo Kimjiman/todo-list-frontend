@@ -1,7 +1,25 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { fileURLToPath, URL } from "url";
 
-// https://vite.dev/config/
+// https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
-})
+    plugins: [react()],
+    resolve: {
+        alias: {
+            "@": fileURLToPath(new URL("./src", import.meta.url)),
+        },
+    },
+    server: {
+        proxy: {
+            "/api": {
+                target: "http://localhost:8086", // 실제 API 서버 주소
+                changeOrigin: true,
+                rewrite: (path) => path.replace(/^\/api/, ""), // 경로 재작성
+            },
+        },
+        watch: {
+            usePolling: true,
+        },
+    },
+});
